@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Better Notes</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Marked for Markdown -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Title Bar for Windows/Linux -->
+        <div class="title-bar" id="titleBar">
+            <div class="drag-region"></div>
+            <div class="window-controls">
+                <button id="minimizeBtn" class="control-btn"><i data-lucide="minus"></i></button>
+                <button id="maximizeBtn" class="control-btn"><i data-lucide="square"></i></button>
+                <button id="closeBtn" class="control-btn close"><i data-lucide="x"></i></button>
+            </div>
+        </div>
+
+        <div class="main-layout">
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <div class="search-container">
+                        <i data-lucide="search" class="search-icon"></i>
+                        <input type="text" id="searchInput" placeholder="Search notes...">
+                    </div>
+                    <div class="sidebar-actions">
+                        <button id="newNoteBtn" class="new-note-btn">
+                            <i data-lucide="plus"></i>
+                            <span>New Note</span>
+                        </button>
+                        <button id="refreshBtn" class="refresh-btn" title="Refresh Notes">
+                            <i data-lucide="refresh-cw"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="tagsContainer" class="tags-sidebar hidden">
+                    <!-- Dynamic tags will appear here -->
+                </div>
+                <div class="notes-list" id="notesList">
+                    <!-- Note items will be injected here -->
+                </div>
+                <div class="sidebar-footer">
+                    <button id="settingsBtn" class="footer-btn">
+                        <i data-lucide="settings"></i>
+                        <span>Settings</span>
+                    </button>
+                    <div class="app-version">v1.0.0</div>
+                </div>
+            </aside>
+
+            <main class="editor-container">
+                <div id="noNoteSelected" class="empty-state">
+                    <div class="empty-content">
+                        <i data-lucide="sticky-note" class="empty-icon"></i>
+                        <h2>Select a note to start writing</h2>
+                        <p>Or create a new one using the plus button</p>
+                        <div class="keyboard-hints">
+                            <span><kbd>Ctrl</kbd> + <kbd>N</kbd> New Note</span>
+                            <span><kbd>Ctrl</kbd> + <kbd>F</kbd> Search</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="editorArea" class="editor-area hidden">
+                    <header class="editor-header">
+                        <div class="header-left">
+                            <button id="focusToggleBtn" title="Toggle Sidebar (Ctrl+B)">
+                                <i data-lucide="panel-left"></i>
+                            </button>
+                            <input type="text" id="noteTitle" placeholder="Note Title">
+                        </div>
+                        <div class="editor-actions">
+                            <button id="copyNoteBtn" title="Copy to Clipboard">
+                                <i data-lucide="copy"></i>
+                            </button>
+                            <button id="previewToggleBtn" title="Markdown Preview">
+                                <i data-lucide="eye"></i>
+                            </button>
+                            <button id="exportPdfBtn" title="Export to PDF">
+                                <i data-lucide="file-down"></i>
+                            </button>
+                            <span id="saveStatus" class="save-status">Saved</span>
+                            <button id="deleteNoteBtn" title="Delete Note">
+                                <i data-lucide="trash-2"></i>
+                            </button>
+                        </div>
+                    </header>
+                    <div class="tag-input-container">
+                        <i data-lucide="tag"></i>
+                        <input type="text" id="noteTags" placeholder="Add tags (comma separated)...">
+                    </div>
+                    <div class="editor-main">
+                        <textarea id="noteContent" placeholder="Start typing..."></textarea>
+                        <div id="markdownPreview" class="markdown-preview hidden"></div>
+                    </div>
+                    <footer class="editor-footer">
+                        <span id="wordCount">0 words</span>
+                        <span id="lastModified">Last edited: -</span>
+                    </footer>
+                </div>
+            </main>
+        </div>
+
+        <!-- Settings Modal -->
+        <div id="settingsModal" class="modal-overlay hidden">
+            <div class="modal-content">
+                <header class="modal-header">
+                    <h2>Settings</h2>
+                    <button id="closeSettingsBtn" class="close-modal-btn">
+                        <i data-lucide="x"></i>
+                    </button>
+                </header>
+                <div class="settings-body">
+                    <section class="settings-section">
+                        <h3>Appearance</h3>
+                        <div class="setting-item">
+                            <label>Theme</label>
+                            <select id="themeSelect">
+                                <option value="dark">Dark</option>
+                                <option value="light">Light</option>
+                                <option value="amoled">Amoled</option>
+                            </select>
+                        </div>
+                        <div class="setting-item">
+                            <label>Font Size</label>
+                            <div class="font-size-controls">
+                                <input type="range" id="fontSizeRange" min="12" max="24" step="1" value="16">
+                                <span id="fontSizeDisplay">16px</span>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="settings-section">
+                        <h3>Files</h3>
+                        <div class="setting-item vertical">
+                            <label>Notes Category</label>
+                            <div class="dir-picker-container">
+                                <input type="text" id="notesDirInput" readonly placeholder="Default folder">
+                                <button id="changeDirBtn" class="secondary-btn">Change</button>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="settings-section">
+                        <h3>Editor</h3>
+                        <div class="setting-item">
+                            <label>Auto-save Delay</label>
+                            <select id="autoSaveDelay">
+                                <option value="500">Fast (0.5s)</option>
+                                <option value="1000" selected>Normal (1s)</option>
+                                <option value="3000">Slow (3s)</option>
+                            </select>
+                        </div>
+                    </section>
+                </div>
+                <footer class="modal-footer">
+                    <button id="saveSettingsBtn" class="primary-btn">Done</button>
+                </footer>
+            </div>
+        </div>
+    </div>
+    <script src="renderer.js"></script>
+</body>
+</html>
